@@ -16,6 +16,12 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -25,15 +31,83 @@ import com.mateju.frontend.data.LoginResponse
 
 @Composable
 fun StudentDashboard(session: LoginResponse, onLogout: () -> Unit) {
+    var activeLesson by remember { mutableStateOf<Int?>(null) }
+    var completed by remember { mutableStateOf(setOf<Int>()) }
+    val currentLesson = activeLesson
+    if (currentLesson != null) {
+        PracticeScreen(lesson = lessons[currentLesson], onExit = { activeLesson = null }, onComplete = { completed = completed + currentLesson })
+        return
+    }
     DashboardScaffold(
         eyebrow = "ESPACIO DEL ESTUDIANTE",
         title = "¡Hola, ${session.displayName}!",
         subtitle = "Tu siguiente paso está listo.",
         onLogout = onLogout,
     ) {
-        DashboardCard("Racha actual", "4 días de práctica", Color(0xFFFFF1D6))
-        DashboardCard("Probabilidad y estadística", "Lección 3: distribuciones y muestras", Color(0xFFE5F7EC))
-        DashboardCard("Progreso semanal", "120 XP · meta de 200 XP", Color(0xFFEAF3FF))
+        DashboardCard("Tu ruta de aprendizaje ✨", "${completed.size} de ${lessons.size} misiones completadas en esta sesión", Color(0xFFE5F7EC))
+        LinearProgressIndicator(progress = { completed.size.toFloat() / lessons.size }, modifier = Modifier.fillMaxWidth(), color = Green)
+        Text("Elige una misión", style = MaterialTheme.typography.titleLarge, color = Ink, fontWeight = FontWeight.ExtraBold)
+        lessons.forEachIndexed { lessonIndex, lesson ->
+            DashboardCard("${lessonIndex + 1}. ${lesson.title} ${if (lessonIndex in completed) "✓" else "✦"}", lesson.description, if (lessonIndex in completed) Color(0xFFE5F7EC) else Color(0xFFFFF5DE))
+            Button(onClick = { activeLesson = lessonIndex }, modifier = Modifier.fillMaxWidth()) { Text(if (lessonIndex in completed) "Practicar de nuevo" else "Comenzar misión →") }
+        }
+        Text("El progreso dura solo mientras mantengas abierta la sesión; aún no se guarda en tu cuenta.", color = Color(0xFF687F76), style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+private data class PracticeQuestion(val prompt: String, val choices: List<String>, val answer: Int, val explanation: String)
+private data class Lesson(val title: String, val description: String, val questions: List<PracticeQuestion>)
+
+private val practiceQuestions = listOf(
+    PracticeQuestion("Al lanzar una moneda equilibrada, ¿cuál es la probabilidad de obtener cara?", listOf("1/2", "1/4", "1"), 0, "Hay dos resultados igualmente probables y uno es cara."),
+    PracticeQuestion("¿Cuál es la media de 2, 4 y 6?", listOf("3", "4", "6"), 1, "Sumamos 2 + 4 + 6 y dividimos entre 3."),
+    PracticeQuestion("En un dado de seis caras, ¿cuántos resultados pares hay?", listOf("2", "3", "6"), 1, "Los resultados pares son 2, 4 y 6."),
+)
+
+private val lessons = listOf(
+    Lesson("Primeros pasos", "Monedas, promedios y dados · 3 preguntas", practiceQuestions),
+    Lesson("Explora la probabilidad", "Resultados posibles y eventos · 3 preguntas", listOf(
+        PracticeQuestion("¿Cuál es la probabilidad de obtener un 6 al lanzar un dado equilibrado?", listOf("1/6", "1/2", "6/6"), 0, "Solo una de las seis caras muestra un 6."),
+        PracticeQuestion("Una bolsa tiene 2 bolas rojas y 2 azules. ¿Probabilidad de sacar una roja?", listOf("1/4", "1/2", "3/4"), 1, "Dos de las cuatro bolas son rojas: 2/4 = 1/2."),
+        PracticeQuestion("¿Qué probabilidad tiene un evento imposible?", listOf("0", "1/2", "1"), 0, "Un evento imposible tiene probabilidad cero."),
+    )),
+    Lesson("Piensa con datos", "Mediana, moda y porcentajes · 3 preguntas", listOf(
+        PracticeQuestion("¿Cuál es la mediana de 2, 5 y 9?", listOf("2", "5", "9"), 1, "La mediana es el valor que queda en el centro."),
+        PracticeQuestion("¿Cuál es la moda de 1, 2, 2 y 4?", listOf("1", "2", "4"), 1, "La moda es el valor que aparece más veces."),
+        PracticeQuestion("¿Cuánto es el 25 % de 20?", listOf("5", "10", "15"), 0, "El 25 % es una cuarta parte; 20 dividido entre 4 es 5."),
+    )),
+)
+
+@Composable
+private fun PracticeScreen(lesson: Lesson, onExit: () -> Unit, onComplete: () -> Unit) {
+    var index by remember { mutableStateOf(0) }
+    var selected by remember { mutableStateOf<Int?>(null) }
+    var score by remember { mutableStateOf(0) }
+    val questions = lesson.questions
+    val finished = index >= questions.size
+    Column(Modifier.fillMaxSize().background(Cream).verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        OutlinedButton(onClick = onExit) { Text("← Volver") }
+        Text("MISIÓN · ${lesson.title.uppercase()}", color = Green, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+        LinearProgressIndicator(progress = { index.toFloat() / questions.size }, modifier = Modifier.fillMaxWidth(), color = Green)
+        Toro(Modifier.size(100.dp))
+        if (finished) {
+            Text("¡Misión completada! 🎉", style = MaterialTheme.typography.headlineMedium, color = Ink, fontWeight = FontWeight.ExtraBold)
+            Text("Respuestas correctas: $score de ${questions.size}", style = MaterialTheme.typography.titleLarge)
+            Text("Tu resultado se muestra durante esta sesión; todavía no se guarda.")
+            Button(onClick = { index = 0; selected = null; score = 0 }, modifier = Modifier.fillMaxWidth()) { Text("Practicar de nuevo") }
+            OutlinedButton(onClick = onExit, modifier = Modifier.fillMaxWidth()) { Text("Volver al inicio") }
+        } else {
+            val question = questions[index]
+            Text("Pregunta ${index + 1} de ${questions.size}", color = Green, fontWeight = FontWeight.Bold)
+            Text(question.prompt, style = MaterialTheme.typography.headlineSmall, color = Ink, fontWeight = FontWeight.Bold)
+            question.choices.forEachIndexed { choiceIndex, choice ->
+                OutlinedButton(onClick = { if (selected == null) { selected = choiceIndex; if (choiceIndex == question.answer) score++ } }, enabled = selected == null, modifier = Modifier.fillMaxWidth()) { Text(choice) }
+            }
+            selected?.let {
+                DashboardCard(if (it == question.answer) "¡Correcto! ✨" else "Casi, sigue intentando 💪", question.explanation, if (it == question.answer) Color(0xFFE5F7EC) else Color(0xFFFFF1D6))
+                Button(onClick = { if (index == questions.lastIndex) onComplete(); index++; selected = null }, modifier = Modifier.fillMaxWidth()) { Text(if (index == questions.lastIndex) "Ver resultado" else "Continuar →") }
+            }
+        }
     }
 }
 
