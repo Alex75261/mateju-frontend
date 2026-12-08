@@ -43,9 +43,22 @@ class LoginPresenter(
         }
         state = state.copy(isLoading = true, errorMessage = null)
         scope.launch {
-            repository.register(state.username, state.password, state.displayName)
-                .onSuccess { state = state.copy(isLoading = false, registering = false, password = "", message = "¡Cuenta creada! Inicia sesión.") }
-                .onFailure { state = state.copy(isLoading = false, errorMessage = it.message ?: "No fue posible crear la cuenta.") }
+            val username = state.username.trim().lowercase()
+            val password = state.password
+            val registration = repository.register(username, password, state.displayName)
+            if (registration.isFailure) {
+                state = state.copy(isLoading = false, errorMessage = registration.exceptionOrNull()?.message ?: "No fue posible crear la cuenta.")
+                return@launch
+            }
+            state = state.copy(username = username, registering = false, message = "¡Cuenta creada! Iniciando sesión…")
+            repository.login(username, password)
+                .onSuccess { session ->
+                    state = state.copy(isLoading = false, password = "", message = null)
+                    onAuthenticated(session)
+                }
+                .onFailure {
+                    state = state.copy(isLoading = false, password = "", message = "Tu cuenta se creó correctamente. Inicia sesión con tu usuario y contraseña.", errorMessage = "No se pudo iniciar sesión automáticamente. Inténtalo de nuevo.")
+                }
         }
     }
 

@@ -22,7 +22,7 @@ class AuthRepository(
     suspend fun login(username: String, password: String): Result<LoginResponse> = runCatching {
         val response = client.post("$baseUrl/api/v1/auth/login") {
             contentType(ContentType.Application.Json)
-            setBody(LoginRequest(username = username.trim(), password = password))
+            setBody(LoginRequest(username = username.trim().lowercase(), password = password))
         }
 
         if (response.status != HttpStatusCode.OK) {
