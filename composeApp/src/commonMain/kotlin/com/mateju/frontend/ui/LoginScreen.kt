@@ -60,6 +60,7 @@ fun LoginScreen(state: LoginUiState, onUsernameChange: (String) -> Unit, onPassw
                 Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Text(if (state.registering) "Crea tu cuenta" else "¡Qué gusto verte!", color = Ink, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall)
                     Text(if (state.registering) "Únete como estudiante. Usuario en minúsculas, sin espacios." else "Inicia sesión para continuar aprendiendo.", color = Color(0xFF71847D), style = MaterialTheme.typography.bodyMedium)
+                    TextButton(onClick = onToggleRegistration, enabled = !state.isLoading, modifier = Modifier.fillMaxWidth()) { Text(if (state.registering) "Ya tengo cuenta · Iniciar sesión" else "¿No tienes cuenta? Crear cuenta", color = Green, fontWeight = FontWeight.Bold) }
                     if (state.registering) OutlinedTextField(value = state.displayName, onValueChange = onDisplayNameChange, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Nombre") }, shape = RoundedCornerShape(16.dp))
                     OutlinedTextField(value = state.username, onValueChange = onUsernameChange, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Usuario") }, placeholder = { Text("Tu nombre de usuario") }, shape = RoundedCornerShape(16.dp))
                     OutlinedTextField(value = state.password, onValueChange = onPasswordChange, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Contraseña") }, visualTransformation = PasswordVisualTransformation(), shape = RoundedCornerShape(16.dp))
@@ -68,7 +69,6 @@ fun LoginScreen(state: LoginUiState, onUsernameChange: (String) -> Unit, onPassw
                     Button(onClick = { if (state.registering) onRegister() else onLogin() }, enabled = !state.isLoading, modifier = Modifier.fillMaxWidth().height(56.dp), shape = RoundedCornerShape(16.dp), colors = ButtonDefaults.buttonColors(containerColor = Green)) {
                         if (state.isLoading) CircularProgressIndicator(Modifier.size(22.dp), color = Color.White, strokeWidth = 2.dp) else Text(if (state.registering) "CREAR CUENTA" else "ENTRAR A MATEJU  →", fontWeight = FontWeight.ExtraBold)
                     }
-                    TextButton(onClick = onToggleRegistration, enabled = !state.isLoading, modifier = Modifier.fillMaxWidth()) { Text(if (state.registering) "Ya tengo cuenta · Iniciar sesión" else "¿No tienes cuenta? Crear cuenta", color = Green) }
                 }
             }
             Spacer(Modifier.height(20.dp))
