@@ -7,7 +7,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,9 +30,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.mateju.frontend.data.LoginResponse
 
 @Composable
@@ -44,12 +53,33 @@ fun StudentDashboard(session: LoginResponse, onLogout: () -> Unit) {
         subtitle = "Tu siguiente paso está listo.",
         onLogout = onLogout,
     ) {
-        DashboardCard("Tu ruta de aprendizaje ✨", "${completed.size} de ${lessons.size} misiones completadas en esta sesión", Color(0xFFE5F7EC))
-        LinearProgressIndicator(progress = { completed.size.toFloat() / lessons.size }, modifier = Modifier.fillMaxWidth(), color = Green)
-        Text("Elige una misión", style = MaterialTheme.typography.titleLarge, color = Ink, fontWeight = FontWeight.ExtraBold)
+        val progress by animateFloatAsState(completed.size.toFloat() / lessons.size, animationSpec = tween(700))
+        Card(shape = RoundedCornerShape(26.dp), colors = CardDefaults.cardColors(containerColor = Green), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("TU AVENTURA DE HOY  ✦", color = Color(0xFFCBF2D5), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+                Text("Cada paso cuenta", color = Color.White, fontWeight = FontWeight.Black, style = MaterialTheme.typography.headlineSmall)
+                Text("${completed.size} de ${lessons.size} misiones completadas en esta sesión", color = Color(0xFFE5F8E9))
+                LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(10.dp), color = Color(0xFFFAD77C), trackColor = Color(0xFF60A887))
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+        Text("Tu ruta de aprendizaje", style = MaterialTheme.typography.headlineSmall, color = Ink, fontWeight = FontWeight.ExtraBold)
+        Text("Elige una misión y aprende junto a Toro.", color = Color(0xFF687F76))
         lessons.forEachIndexed { lessonIndex, lesson ->
-            DashboardCard("${lessonIndex + 1}. ${lesson.title} ${if (lessonIndex in completed) "✓" else "✦"}", lesson.description, if (lessonIndex in completed) Color(0xFFE5F7EC) else Color(0xFFFFF5DE))
-            Button(onClick = { activeLesson = lessonIndex }, modifier = Modifier.fillMaxWidth()) { Text(if (lessonIndex in completed) "Practicar de nuevo" else "Comenzar misión →") }
+            val done = lessonIndex in completed
+            Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Color(0xFFE2ECE4)), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Box(Modifier.size(52.dp).background(if (done) Color(0xFFDDF3DF) else Color(0xFFFFEDC9), RoundedCornerShape(17.dp)), contentAlignment = Alignment.Center) { Text(if (done) "✓" else "${lessonIndex + 1}", color = Green, fontSize = 22.sp, fontWeight = FontWeight.Black) }
+                        Column(Modifier.weight(1f)) {
+                            Text(if (done) "MISIÓN COMPLETADA" else "MISIÓN ${lessonIndex + 1}", color = Green, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                            Text(lesson.title, color = Ink, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                        }
+                    }
+                    Text(lesson.description, color = Color(0xFF687F76), style = MaterialTheme.typography.bodyMedium)
+                    Button(onClick = { activeLesson = lessonIndex }, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(15.dp), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Green)) { Text(if (done) "PRACTICAR DE NUEVO ↻" else "COMENZAR MISIÓN  →", fontWeight = FontWeight.ExtraBold) }
+                }
+            }
         }
         Text("El progreso dura solo mientras mantengas abierta la sesión; aún no se guarda en tu cuenta.", color = Color(0xFF687F76), style = MaterialTheme.typography.bodySmall)
     }
@@ -103,7 +133,8 @@ private fun PracticeScreen(lesson: Lesson, onExit: () -> Unit, onComplete: () ->
     Column(Modifier.fillMaxSize().background(Cream).verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         OutlinedButton(onClick = onExit) { Text("← Volver") }
         Text("MISIÓN · ${lesson.title.uppercase()}", color = Green, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
-        LinearProgressIndicator(progress = { index.toFloat() / questions.size }, modifier = Modifier.fillMaxWidth(), color = Green)
+        val progress by animateFloatAsState(index.toFloat() / questions.size, animationSpec = tween(500))
+        LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(10.dp), color = Green)
         Toro(Modifier.size(100.dp))
         if (finished) {
             Text("¡Misión completada! 🎉", style = MaterialTheme.typography.headlineMedium, color = Ink, fontWeight = FontWeight.ExtraBold)
@@ -114,13 +145,19 @@ private fun PracticeScreen(lesson: Lesson, onExit: () -> Unit, onComplete: () ->
         } else {
             val question = questions[index]
             Text("Pregunta ${index + 1} de ${questions.size}", color = Green, fontWeight = FontWeight.Bold)
-            Text(question.prompt, style = MaterialTheme.typography.headlineSmall, color = Ink, fontWeight = FontWeight.Bold)
-            question.choices.forEachIndexed { choiceIndex, choice ->
-                OutlinedButton(onClick = { if (selected == null) { selected = choiceIndex; if (choiceIndex == question.answer) score++ } }, enabled = selected == null, modifier = Modifier.fillMaxWidth()) { Text(choice) }
+            AnimatedContent(targetState = index, label = "pregunta") { _ ->
+                Text(question.prompt, style = MaterialTheme.typography.headlineSmall, color = Ink, fontWeight = FontWeight.Bold)
             }
-            selected?.let {
+            question.choices.forEachIndexed { choiceIndex, choice ->
+                OutlinedButton(onClick = { if (selected == null) { selected = choiceIndex; if (choiceIndex == question.answer) score++ } }, enabled = selected == null, modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp), shape = RoundedCornerShape(16.dp)) { Text(choice, fontWeight = FontWeight.Bold) }
+            }
+            AnimatedVisibility(visible = selected != null) {
+              selected?.let {
+               Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 DashboardCard(if (it == question.answer) "¡Correcto! ✨" else "Casi, sigue intentando 💪", question.explanation, if (it == question.answer) Color(0xFFE5F7EC) else Color(0xFFFFF1D6))
                 Button(onClick = { if (index == questions.lastIndex) onComplete(); index++; selected = null }, modifier = Modifier.fillMaxWidth()) { Text(if (index == questions.lastIndex) "Ver resultado" else "Continuar →") }
+               }
+              }
             }
         }
     }
@@ -162,8 +199,9 @@ private fun DashboardScaffold(
     onLogout: () -> Unit,
     body: @Composable () -> Unit,
 ) {
+    Box(modifier = Modifier.fillMaxSize().background(Cream), contentAlignment = Alignment.TopCenter) {
     Column(
-        modifier = Modifier.fillMaxSize().background(Cream).verticalScroll(rememberScrollState()).padding(24.dp),
+        modifier = Modifier.fillMaxWidth().widthIn(max = 720.dp).verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
@@ -183,6 +221,7 @@ private fun DashboardScaffold(
                 Text("Cerrar sesión")
             }
         }
+    }
     }
 }
 
