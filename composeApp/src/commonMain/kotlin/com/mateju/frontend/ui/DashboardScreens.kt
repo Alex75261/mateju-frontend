@@ -15,6 +15,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -28,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
@@ -37,6 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mateju.frontend.data.LoginResponse
+import kotlinx.coroutines.launch
 
 @Composable
 fun StudentDashboard(session: LoginResponse, onLogout: () -> Unit) {
@@ -130,7 +133,9 @@ private fun PracticeScreen(lesson: Lesson, onExit: () -> Unit, onComplete: () ->
     var score by remember { mutableStateOf(0) }
     val questions = lesson.questions
     val finished = index >= questions.size
-    Column(Modifier.fillMaxSize().background(Cream).verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    val scroll = rememberScrollState()
+    Box(Modifier.fillMaxSize().background(Cream)) {
+    Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 96.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         OutlinedButton(onClick = onExit) { Text("← Volver") }
         Text("MISIÓN · ${lesson.title.uppercase()}", color = Green, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
         val progress by animateFloatAsState(index.toFloat() / questions.size, animationSpec = tween(500))
@@ -160,6 +165,8 @@ private fun PracticeScreen(lesson: Lesson, onExit: () -> Unit, onComplete: () ->
               }
             }
         }
+    }
+    ScrollControls(scroll, Modifier.align(Alignment.BottomEnd).padding(16.dp))
     }
 }
 
@@ -199,9 +206,10 @@ private fun DashboardScaffold(
     onLogout: () -> Unit,
     body: @Composable () -> Unit,
 ) {
+    val scroll = rememberScrollState()
     Box(modifier = Modifier.fillMaxSize().background(Cream), contentAlignment = Alignment.TopCenter) {
     Column(
-        modifier = Modifier.fillMaxWidth().widthIn(max = 720.dp).verticalScroll(rememberScrollState()).padding(24.dp),
+        modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth().verticalScroll(scroll).padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
@@ -222,6 +230,18 @@ private fun DashboardScaffold(
             }
         }
     }
+    ScrollControls(scroll, Modifier.align(Alignment.BottomEnd).padding(16.dp))
+    }
+}
+
+@Composable
+private fun ScrollControls(scroll: ScrollState, modifier: Modifier = Modifier) {
+    val scope = rememberCoroutineScope()
+    if (scroll.maxValue > 0) {
+        Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { scope.launch { scroll.animateScrollTo((scroll.value - 500).coerceAtLeast(0)) } }, enabled = scroll.value > 0, shape = RoundedCornerShape(16.dp)) { Text("↑ Subir") }
+            Button(onClick = { scope.launch { scroll.animateScrollTo((scroll.value + 500).coerceAtMost(scroll.maxValue)) } }, enabled = scroll.value < scroll.maxValue, shape = RoundedCornerShape(16.dp)) { Text("↓ Bajar") }
+        }
     }
 }
 
