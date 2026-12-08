@@ -76,6 +76,21 @@ private val lessons = listOf(
         PracticeQuestion("¿Cuál es la moda de 1, 2, 2 y 4?", listOf("1", "2", "4"), 1, "La moda es el valor que aparece más veces."),
         PracticeQuestion("¿Cuánto es el 25 % de 20?", listOf("5", "10", "15"), 0, "El 25 % es una cuarta parte; 20 dividido entre 4 es 5."),
     )),
+    Lesson("Fracciones en acción", "Equivalencias y operaciones · 3 preguntas", listOf(
+        PracticeQuestion("¿Qué fracción equivale a 1/2?", listOf("2/4", "1/4", "2/3"), 0, "Multiplicar numerador y denominador por 2 produce 2/4."),
+        PracticeQuestion("¿Cuánto es 1/4 + 1/4?", listOf("1/2", "1/8", "2/8"), 0, "Con igual denominador se suman numeradores: 2/4 = 1/2."),
+        PracticeQuestion("¿Qué fracción es mayor?", listOf("1/3", "1/2", "1/4"), 1, "Una mitad es mayor que un tercio y un cuarto."),
+    )),
+    Lesson("Álgebra esencial", "Operaciones y ecuaciones · 3 preguntas", listOf(
+        PracticeQuestion("Si x + 3 = 7, ¿cuánto vale x?", listOf("3", "4", "10"), 1, "Restamos 3 a ambos lados: x = 4."),
+        PracticeQuestion("¿Cuánto vale 3 × (2 + 4)?", listOf("18", "10", "24"), 0, "Primero resolvemos el paréntesis: 3 × 6 = 18."),
+        PracticeQuestion("Si 2x = 10, ¿cuánto vale x?", listOf("2", "5", "20"), 1, "Dividimos ambos lados entre 2."),
+    )),
+    Lesson("Retos de porcentajes", "Descuentos y proporciones · 3 preguntas", listOf(
+        PracticeQuestion("¿Cuánto es el 10 % de 80?", listOf("8", "10", "18"), 0, "El 10 % equivale a dividir entre 10."),
+        PracticeQuestion("Un artículo cuesta 100 y tiene 20 % de descuento. ¿Precio final?", listOf("20", "80", "120"), 1, "El descuento es 20, así que quedan 80."),
+        PracticeQuestion("¿Qué porcentaje representa 1 de cada 4?", listOf("10 %", "25 %", "50 %"), 1, "Una cuarta parte equivale a 25 %."),
+    )),
 )
 
 @Composable

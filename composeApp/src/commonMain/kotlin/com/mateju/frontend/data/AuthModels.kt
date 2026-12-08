@@ -9,6 +9,9 @@ data class LoginRequest(
 )
 
 @Serializable
+data class RegisterRequest(val username: String, val password: String, val displayName: String)
+
+@Serializable
 data class LoginResponse(
     val id: String,
     val displayName: String,

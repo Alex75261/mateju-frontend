@@ -41,7 +41,7 @@ internal fun Toro(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun LoginScreen(state: LoginUiState, onUsernameChange: (String) -> Unit, onPasswordChange: (String) -> Unit, onLogin: () -> Unit) {
+fun LoginScreen(state: LoginUiState, onUsernameChange: (String) -> Unit, onPasswordChange: (String) -> Unit, onLogin: () -> Unit, onRegister: () -> Unit, onToggleRegistration: () -> Unit, onDisplayNameChange: (String) -> Unit) {
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFEAF8ED), Cream, Color(0xFFEAF6F3))))) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth().widthIn(max = 500.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -58,14 +58,17 @@ fun LoginScreen(state: LoginUiState, onUsernameChange: (String) -> Unit, onPassw
             Spacer(Modifier.height(24.dp))
             Card(Modifier.fillMaxWidth().widthIn(max = 480.dp), shape = RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)) {
                 Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Text("¡Qué gusto verte!", color = Ink, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall)
-                    Text("Inicia sesión para continuar aprendiendo.", color = Color(0xFF71847D), style = MaterialTheme.typography.bodyMedium)
+                    Text(if (state.registering) "Crea tu cuenta" else "¡Qué gusto verte!", color = Ink, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall)
+                    Text(if (state.registering) "Únete como estudiante. Usuario en minúsculas, sin espacios." else "Inicia sesión para continuar aprendiendo.", color = Color(0xFF71847D), style = MaterialTheme.typography.bodyMedium)
+                    if (state.registering) OutlinedTextField(value = state.displayName, onValueChange = onDisplayNameChange, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Nombre") }, shape = RoundedCornerShape(16.dp))
                     OutlinedTextField(value = state.username, onValueChange = onUsernameChange, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Usuario") }, placeholder = { Text("Tu nombre de usuario") }, shape = RoundedCornerShape(16.dp))
                     OutlinedTextField(value = state.password, onValueChange = onPasswordChange, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Contraseña") }, visualTransformation = PasswordVisualTransformation(), shape = RoundedCornerShape(16.dp))
                     state.errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
-                    Button(onClick = onLogin, enabled = !state.isLoading, modifier = Modifier.fillMaxWidth().height(56.dp), shape = RoundedCornerShape(16.dp), colors = ButtonDefaults.buttonColors(containerColor = Green)) {
-                        if (state.isLoading) CircularProgressIndicator(Modifier.size(22.dp), color = Color.White, strokeWidth = 2.dp) else Text("ENTRAR A MATEJU  →", fontWeight = FontWeight.ExtraBold)
+                    state.message?.let { Text(it, color = Green, style = MaterialTheme.typography.bodyMedium) }
+                    Button(onClick = { if (state.registering) onRegister() else onLogin() }, enabled = !state.isLoading, modifier = Modifier.fillMaxWidth().height(56.dp), shape = RoundedCornerShape(16.dp), colors = ButtonDefaults.buttonColors(containerColor = Green)) {
+                        if (state.isLoading) CircularProgressIndicator(Modifier.size(22.dp), color = Color.White, strokeWidth = 2.dp) else Text(if (state.registering) "CREAR CUENTA" else "ENTRAR A MATEJU  →", fontWeight = FontWeight.ExtraBold)
                     }
+                    TextButton(onClick = onToggleRegistration, enabled = !state.isLoading, modifier = Modifier.fillMaxWidth()) { Text(if (state.registering) "Ya tengo cuenta · Iniciar sesión" else "¿No tienes cuenta? Crear cuenta", color = Green) }
                 }
             }
             Spacer(Modifier.height(20.dp))

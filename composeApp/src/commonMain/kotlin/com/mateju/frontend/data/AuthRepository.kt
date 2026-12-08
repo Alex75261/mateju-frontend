@@ -12,6 +12,13 @@ class AuthRepository(
     private val client: HttpClient,
     private val baseUrl: String,
 ) {
+    suspend fun register(username: String, password: String, displayName: String): Result<Unit> = runCatching {
+        val response = client.post("$baseUrl/api/v1/auth/register") {
+            contentType(ContentType.Application.Json)
+            setBody(RegisterRequest(username.trim().lowercase(), password, displayName.trim()))
+        }
+        if (response.status != HttpStatusCode.Created) throw IllegalStateException(runCatching { response.body<ApiError>().message }.getOrDefault("No fue posible crear la cuenta."))
+    }
     suspend fun login(username: String, password: String): Result<LoginResponse> = runCatching {
         val response = client.post("$baseUrl/api/v1/auth/login") {
             contentType(ContentType.Application.Json)

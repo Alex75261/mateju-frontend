@@ -37,6 +37,9 @@ fun MatejuApp() {
                 onUsernameChange = presenter::updateUsername,
                 onPasswordChange = presenter::updatePassword,
                 onLogin = presenter::login,
+                onRegister = presenter::register,
+                onToggleRegistration = presenter::toggleRegistration,
+                onDisplayNameChange = presenter::updateDisplayName,
             )
             else -> when (activeSession.role) {
                 UserRole.STUDENT -> StudentDashboard(activeSession) { session = null }
